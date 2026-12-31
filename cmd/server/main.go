@@ -83,6 +83,7 @@ func main() {
 	var settingsStore store.SettingsStore
 	var sectionStore store.SectionStore
 	var subscriberStore store.SubscriberStore
+	var publicationStore store.PublicationStore
 
 	if cfg.Database.URL != "" {
 		ctx := context.Background()
@@ -108,6 +109,7 @@ func main() {
 		settingsStore = pg
 		sectionStore = pg
 		subscriberStore = pg
+		publicationStore = pg
 	} else {
 		mem := store.NewMemoryStore()
 		articleStore = mem
@@ -116,6 +118,7 @@ func main() {
 		settingsStore = mem
 		sectionStore = mem
 		subscriberStore = mem
+		publicationStore = mem
 	}
 
 	// Initialize Auth Verifier (supports local HMAC and Supabase ECC JWKS)
@@ -185,6 +188,13 @@ func main() {
 	mux.HandleFunc("POST /api/articles/{id}/publish", admin(articleHandler.PublishArticle))
 	mux.HandleFunc("PUT /api/articles/{id}/publish", admin(articleHandler.PublishArticle))
 	mux.HandleFunc("GET /api/links/resolve", admin(articleHandler.ResolveLink))
+
+	// Posts that a person makes by hand on X and LinkedIn
+	publicationHandler := handlers.NewPublicationHandler(articleService, publicationStore)
+	mux.HandleFunc("GET /api/publications", admin(publicationHandler.Status))
+	mux.HandleFunc("GET /api/articles/{id}/publications", admin(publicationHandler.List))
+	mux.HandleFunc("PUT /api/articles/{id}/publications/{channel}", admin(publicationHandler.Mark))
+	mux.HandleFunc("DELETE /api/articles/{id}/publications/{channel}", admin(publicationHandler.Unmark))
 
 	// Notification subscribers routes
 	mux.HandleFunc("GET /api/subscribers", admin(subscriberHandler.ListSubscribers))

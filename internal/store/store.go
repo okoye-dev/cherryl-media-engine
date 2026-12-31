@@ -967,19 +967,22 @@ type MemoryStore struct {
 	sections    map[string]models.CuratedSection
 	subscribers map[string]models.PostSubscriber
 	dispatches  map[string][]models.EmailDispatch
+	// publications is keyed by article id, then channel.
+	publications map[string]map[string]models.ChannelPublication
 }
 
 func NewMemoryStore() *MemoryStore {
 	m := &MemoryStore{
-		articles:    make(map[string]models.Article),
-		candidates:  make(map[string]models.SuggestedStory),
-		uploads:     make(map[string]string),
-		users:       make(map[string]*auth.User),
-		passwords:   make(map[string]string),
-		settings:    make(map[string][]byte),
-		sections:    make(map[string]models.CuratedSection),
-		subscribers: make(map[string]models.PostSubscriber),
-		dispatches:  make(map[string][]models.EmailDispatch),
+		articles:     make(map[string]models.Article),
+		candidates:   make(map[string]models.SuggestedStory),
+		uploads:      make(map[string]string),
+		users:        make(map[string]*auth.User),
+		passwords:    make(map[string]string),
+		settings:     make(map[string][]byte),
+		sections:     make(map[string]models.CuratedSection),
+		subscribers:  make(map[string]models.PostSubscriber),
+		dispatches:   make(map[string][]models.EmailDispatch),
+		publications: map[string]map[string]models.ChannelPublication{},
 	}
 
 	// Default curated sections
